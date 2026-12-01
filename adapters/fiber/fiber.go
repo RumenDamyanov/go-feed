@@ -44,6 +44,24 @@ func AtomFeed(generator FeedGenerator) fiber.Handler {
 	}
 }
 
+// JSONFeed returns a Fiber handler that serves JSON Feed 1.1.
+func JSONFeed(generator FeedGenerator) fiber.Handler {
+	return func(c *fiber.Ctx) error {
+		f := generator()
+		if f == nil {
+			return c.Status(500).JSON(fiber.Map{"error": "Failed to generate feed"})
+		}
+
+		body, err := f.JSONFeed()
+		if err != nil {
+			return c.Status(500).JSON(fiber.Map{"error": err.Error()})
+		}
+
+		c.Set("Content-Type", feed.JSONFeedMIMEType)
+		return c.Send(body)
+	}
+}
+
 // FeedWithFormat returns a Fiber handler that serves feeds in the requested format
 func FeedWithFormat(generator FeedGenerator) fiber.Handler {
 	return func(c *fiber.Ctx) error {
@@ -55,6 +73,14 @@ func FeedWithFormat(generator FeedGenerator) fiber.Handler {
 		}
 
 		switch format {
+		case "json", "jsonfeed":
+			body, err := f.JSONFeed()
+			if err != nil {
+				return c.Status(500).JSON(fiber.Map{"error": err.Error()})
+			}
+			c.Set("Content-Type", feed.JSONFeedMIMEType)
+			return c.Send(body)
+
 		case "atom":
 			atom, err := f.Atom()
 			if err != nil {

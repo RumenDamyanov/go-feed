@@ -50,6 +50,25 @@ func AtomFeed(generator FeedGenerator) gin.HandlerFunc {
 	}
 }
 
+// JSONFeed returns a Gin handler that serves JSON Feed 1.1.
+func JSONFeed(generator FeedGenerator) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		f := generator()
+		if f == nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to generate feed"})
+			return
+		}
+
+		body, err := f.JSONFeed()
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+			return
+		}
+
+		c.Data(http.StatusOK, feed.JSONFeedMIMEType, body)
+	}
+}
+
 // FeedWithFormat returns a Gin handler that serves feeds in the requested format
 func FeedWithFormat(generator FeedGenerator) gin.HandlerFunc {
 	return func(c *gin.Context) {
@@ -62,6 +81,14 @@ func FeedWithFormat(generator FeedGenerator) gin.HandlerFunc {
 		}
 
 		switch format {
+		case "json", "jsonfeed":
+			body, err := f.JSONFeed()
+			if err != nil {
+				c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+				return
+			}
+			c.Data(http.StatusOK, feed.JSONFeedMIMEType, body)
+
 		case "atom":
 			atom, err := f.Atom()
 			if err != nil {

@@ -48,6 +48,24 @@ func AtomFeed(generator FeedGenerator) echo.HandlerFunc {
 	}
 }
 
+// JSONFeed creates an Echo handler that serves JSON Feed 1.1.
+func JSONFeed(generator FeedGenerator) echo.HandlerFunc {
+	return func(c echo.Context) error {
+		f := generator()
+		if f == nil {
+			return c.JSON(http.StatusInternalServerError, map[string]string{"error": "Failed to generate feed"})
+		}
+
+		body, err := f.JSONFeed()
+		if err != nil {
+			return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		}
+
+		c.Response().Header().Set("Cache-Control", "public, max-age=3600")
+		return c.Blob(http.StatusOK, feed.JSONFeedMIMEType+"; charset=utf-8", body)
+	}
+}
+
 // FeedWithFormat creates an Echo handler that serves feeds in multiple formats
 // Supports both RSS and Atom based on the 'format' query parameter
 func FeedWithFormat(generator FeedGenerator) echo.HandlerFunc {
@@ -63,6 +81,14 @@ func FeedWithFormat(generator FeedGenerator) echo.HandlerFunc {
 		}
 
 		switch format {
+		case "json", "jsonfeed":
+			body, err := f.JSONFeed()
+			if err != nil {
+				return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
+			}
+			c.Response().Header().Set("Cache-Control", "public, max-age=3600")
+			return c.Blob(http.StatusOK, feed.JSONFeedMIMEType+"; charset=utf-8", body)
+
 		case "atom":
 			atom, err := f.Atom()
 			if err != nil {

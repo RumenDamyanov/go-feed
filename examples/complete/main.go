@@ -75,6 +75,7 @@ func main() {
 	http.HandleFunc("/feed.xml", rssFeedHandler)
 	http.HandleFunc("/feed.rss", rssFeedHandler)
 	http.HandleFunc("/feed.atom", atomFeedHandler)
+	http.HandleFunc("/feed.json", jsonFeedHandler)
 	http.HandleFunc("/feed", dynamicFeedHandler)
 
 	fmt.Println("🚀 Blog server starting...")
@@ -110,8 +111,10 @@ func indexHandler(w http.ResponseWriter, r *http.Request) {
         <h3>📡 Subscribe to our feeds:</h3>
         <a href="/feed.xml">RSS Feed</a>
         <a href="/feed.atom">Atom Feed</a>
+        <a href="/feed.json">JSON Feed</a>
         <a href="/feed?format=rss">RSS (Dynamic)</a>
         <a href="/feed?format=atom">Atom (Dynamic)</a>
+        <a href="/feed?format=json">JSON (Dynamic)</a>
     </div>
 
     <h2>Latest Posts</h2>`
@@ -171,6 +174,21 @@ func atomFeedHandler(w http.ResponseWriter, r *http.Request) {
 	w.Write(atom)
 }
 
+func jsonFeedHandler(w http.ResponseWriter, r *http.Request) {
+	f := createFeed()
+	f.SetFeedURL("https://techblog.example.com/feed.json")
+
+	body, err := f.JSONFeed()
+	if err != nil {
+		http.Error(w, fmt.Sprintf("Failed to generate JSON feed: %v", err), http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", feed.JSONFeedMIMEType+"; charset=utf-8")
+	w.Header().Set("Cache-Control", "public, max-age=900")
+	w.Write(body)
+}
+
 func dynamicFeedHandler(w http.ResponseWriter, r *http.Request) {
 	format := r.URL.Query().Get("format")
 	if format == "" {
@@ -180,6 +198,15 @@ func dynamicFeedHandler(w http.ResponseWriter, r *http.Request) {
 	f := createFeed()
 
 	switch format {
+	case "json", "jsonfeed":
+		body, err := f.JSONFeed()
+		if err != nil {
+			http.Error(w, fmt.Sprintf("Failed to generate JSON feed: %v", err), http.StatusInternalServerError)
+			return
+		}
+		w.Header().Set("Content-Type", feed.JSONFeedMIMEType+"; charset=utf-8")
+		w.Write(body)
+
 	case "atom":
 		atom, err := f.Atom()
 		if err != nil {
