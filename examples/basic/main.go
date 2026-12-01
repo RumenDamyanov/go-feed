@@ -129,6 +129,7 @@ func main() {
 	println("Starting server on :8081")
 	println("RSS Feed: http://localhost:8081/feed.xml")
 	println("Atom Feed: http://localhost:8081/feed.atom")
+	println("JSON Feed: http://localhost:8081/feed.json")
 
 	if err := http.ListenAndServe(":8081", nil); err != nil {
 		panic(err)

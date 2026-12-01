@@ -30,15 +30,20 @@ func main() {
 		return createSampleFeed("Chi Blog Atom", "Atom feed powered by Chi router")
 	}))
 
-	// Multi-format feed endpoint (?format=rss or ?format=atom)
+	// JSON Feed endpoint
+	r.Get("/feed.json", chiadapter.JSONFeed(func() *feed.Feed {
+		return createSampleFeed("Chi Blog JSON", "JSON Feed powered by Chi router")
+	}))
+
+	// Multi-format feed endpoint (?format=rss, atom, or json)
 	r.Get("/feed", chiadapter.FeedWithFormat(func() *feed.Feed {
-		return createSampleFeed("Chi Blog Multi-Format", "Available in RSS and Atom formats")
+		return createSampleFeed("Chi Blog Multi-Format", "Available in RSS, Atom, and JSON Feed")
 	}))
 
 	// Auto-detecting feed middleware (based on Accept header)
 	r.Route("/auto", func(r chi.Router) {
 		r.Use(chiadapter.FeedMiddleware(func() *feed.Feed {
-			return createSampleFeed("Chi Auto-Detect Feed", "Automatically detects RSS/Atom preference")
+			return createSampleFeed("Chi Auto-Detect Feed", "Automatically detects RSS, Atom, or JSON Feed preference")
 		}))
 		r.Get("/", func(w http.ResponseWriter, r *http.Request) {
 			// This will be handled by the middleware if Accept header indicates RSS/Atom
@@ -96,8 +101,14 @@ func main() {
     <a href="/feed?format=rss" class="feed-link">
         🔄 Multi-format RSS - /feed?format=rss
     </a>
+    <a href="/feed.json" class="feed-link">
+        📰 JSON Feed - /feed.json
+    </a>
     <a href="/feed?format=atom" class="feed-link">
         🔄 Multi-format Atom - /feed?format=atom
+    </a>
+    <a href="/feed?format=json" class="feed-link">
+        🔄 Multi-format JSON - /feed?format=json
     </a>
     <a href="/auto" class="feed-link special">
         🎯 Auto-Detect Feed - /auto (tries Accept header)
@@ -107,7 +118,7 @@ func main() {
         <h3>Features Demonstrated:</h3>
         <ul>
             <li>✅ Chi router adapter integration</li>
-            <li>✅ RSS 2.0 and Atom 1.0 generation</li>
+            <li>✅ RSS 2.0, Atom 1.0, and JSON Feed 1.1 generation</li>
             <li>✅ Multiple feed endpoints</li>
             <li>✅ Multi-format support with query parameters</li>
             <li>✅ Rich content with categories and metadata</li>
@@ -133,6 +144,7 @@ func main() {
 	log.Println("📖 Visit: http://localhost:8083")
 	log.Println("📡 RSS: http://localhost:8083/feed.xml")
 	log.Println("⚛️  Atom: http://localhost:8083/atom.xml")
+	log.Println("📰 JSON: http://localhost:8083/feed.json")
 	log.Println("🔄 Multi: http://localhost:8083/feed?format=rss")
 	log.Println("🎯 Auto: http://localhost:8083/auto")
 

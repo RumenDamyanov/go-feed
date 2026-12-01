@@ -30,9 +30,14 @@ func main() {
 		return createSampleFeed("Fiber Blog Atom", "Atom feed powered by Fiber framework")
 	}))
 
-	// Multi-format feed endpoint (?format=rss or ?format=atom)
+	// JSON Feed endpoint
+	app.Get("/feed.json", fiberadapter.JSONFeed(func() *feed.Feed {
+		return createSampleFeed("Fiber Blog JSON", "JSON Feed powered by Fiber framework")
+	}))
+
+	// Multi-format feed endpoint (?format=rss, atom, or json)
 	app.Get("/feed", fiberadapter.FeedWithFormat(func() *feed.Feed {
-		return createSampleFeed("Fiber Blog Multi-Format", "Available in RSS and Atom formats")
+		return createSampleFeed("Fiber Blog Multi-Format", "Available in RSS, Atom, and JSON Feed")
 	}))
 
 	// HTML page to showcase the feeds
@@ -65,15 +70,21 @@ func main() {
     <a href="/feed?format=rss" class="feed-link">
         🔄 Multi-format RSS - /feed?format=rss
     </a>
+    <a href="/feed.json" class="feed-link">
+        📰 JSON Feed - /feed.json
+    </a>
     <a href="/feed?format=atom" class="feed-link">
         🔄 Multi-format Atom - /feed?format=atom
+    </a>
+    <a href="/feed?format=json" class="feed-link">
+        🔄 Multi-format JSON - /feed?format=json
     </a>
 
     <div class="description">
         <h3>Features Demonstrated:</h3>
         <ul>
             <li>✅ Fiber framework adapter integration</li>
-            <li>✅ RSS 2.0 and Atom 1.0 generation</li>
+            <li>✅ RSS 2.0, Atom 1.0, and JSON Feed 1.1 generation</li>
             <li>✅ Multiple feed endpoints</li>
             <li>✅ Multi-format support with query parameters</li>
             <li>✅ Rich content with categories and metadata</li>
@@ -91,6 +102,7 @@ func main() {
 	log.Println("📖 Visit: http://localhost:8082")
 	log.Println("📡 RSS: http://localhost:8082/feed.xml")
 	log.Println("⚛️  Atom: http://localhost:8082/atom.xml")
+	log.Println("📰 JSON: http://localhost:8082/feed.json")
 	log.Println("🔄 Multi: http://localhost:8082/feed?format=rss")
 
 	log.Fatal(app.Listen(":8082"))

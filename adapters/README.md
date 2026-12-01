@@ -84,6 +84,25 @@ r.Get("/feed.xml", chiadapter.Feed(func() *feed.Feed {
 }))
 ```
 
+`Feed` serves RSS. `AtomFeed` serves Atom. `JSONFeed` serves JSON Feed 1.1 as `application/feed+json`. `FeedWithFormat` selects the format from `?format=rss`, `atom`, or `json`.
+
+```go
+r.GET("/feed.json", ginadapter.JSONFeed(func() *feed.Feed {
+    f := feed.New()
+    f.SetTitle("My Site").SetDescription("Updates").SetLink("https://example.com")
+    f.SetFeedURL("https://example.com/feed.json")
+    f.AddItem(feed.Item{
+        Title:       "Hello",
+        Description: "Hello from JSON Feed",
+        Link:        "https://example.com/hello",
+        GUID:        "https://example.com/hello",
+    })
+    return f
+}))
+```
+
+Echo, Fiber, and Chi export the same `JSONFeed` and `FeedWithFormat` functions.
+
 ## Architecture
 
 Each adapter is a separate Go module with:

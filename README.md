@@ -111,6 +111,39 @@ func main() {
 }
 ```
 
+### JSON Feed
+
+`JSONFeed()` writes [JSON Feed 1.1](https://www.jsonfeed.org/version/1.1/). Serve it as `application/feed+json`.
+
+```go
+func jsonHandler(w http.ResponseWriter, r *http.Request) {
+    f := feed.New()
+    f.SetTitle("My Blog Feed").
+        SetDescription("Latest posts from my blog").
+        SetLink("https://example.com").
+        SetFeedURL("https://example.com/feed.json")
+
+    f.AddItem(feed.Item{
+        Title:       "First Post",
+        Description: "<p>This is my first blog post</p>",
+        ContentText: "This is my first blog post",
+        Link:        "https://example.com/posts/first-post",
+        GUID:        "https://example.com/posts/first-post",
+        PubDate:     time.Now(),
+    })
+
+    body, err := f.JSONFeed()
+    if err != nil {
+        http.Error(w, err.Error(), http.StatusInternalServerError)
+        return
+    }
+    w.Header().Set("Content-Type", feed.JSONFeedMIMEType)
+    w.Write(body)
+}
+```
+
+`SetFeedURL` sets `feed_url`. The feed link becomes `home_page_url`. An item `id` is `GUID`, or `Link` when `GUID` is empty. HTML in `Description` is `content_html`. Plain text is `content_text`. Set `ContentText` when an item needs both. The runnable sample is `examples/basic` at `/feed.json`.
+
 ### Advanced Features
 
 ```go
@@ -154,8 +187,6 @@ rssData, _ := f.RSS()         // RSS 2.0
 atomData, _ := f.Atom()       // Atom 1.0
 jsonData, _ := f.JSONFeed()   // JSON Feed 1.1
 ```
-
-`JSONFeed()` follows [JSON Feed 1.1](https://www.jsonfeed.org/version/1.1/). Serve it as `application/feed+json`. `SetFeedURL` sets `feed_url`. The feed link becomes `home_page_url`. An item uses `GUID` as `id`, or `Link` when `GUID` is empty. HTML in `Description` is written to `content_html`. Plain text is written to `content_text`. Set `ContentText` when an item needs both.
 
 ## Framework Adapters
 
@@ -327,14 +358,15 @@ Located in [`examples/frameworks/`](examples/frameworks/), each with its own mod
 
 ### Basic Examples
 
-- [`examples/basic/`](examples/basic/) - Simple RSS/Atom generation
+- [`examples/basic/`](examples/basic/) - RSS, Atom, and JSON Feed
 - [`examples/complete/`](examples/complete/) - Advanced features demonstration
 
 Each example includes:
 
 - 📡 RSS 2.0 feeds (`/feed.xml`)
 - ⚛️ Atom 1.0 feeds (`/atom.xml`)
-- 🔄 Multi-format endpoints (`/feed?format=rss|atom`)
+- 📰 JSON Feed 1.1 (`/feed.json`)
+- 🔄 Multi-format endpoints (`/feed?format=rss|atom|json`)
 - 📖 Interactive HTML browsers
 - 🎯 Framework-specific features
 
@@ -342,7 +374,7 @@ Each example includes:
 
 For comprehensive documentation and examples:
 
-- 📚 [Wiki](https://github.com/RumenDamyanov/go-feed/wiki) — RSS, Atom, and framework adapters
+- 📚 [Wiki](https://github.com/RumenDamyanov/go-feed/wiki) — RSS, Atom, JSON Feed, and framework adapters
 - ⚡ [Quick Start](https://github.com/RumenDamyanov/go-feed/wiki/Quick-Start)
 - 📄 [Formats](https://github.com/RumenDamyanov/go-feed/wiki/Formats)
 - 🧩 [Frameworks](https://github.com/RumenDamyanov/go-feed/wiki/Frameworks)

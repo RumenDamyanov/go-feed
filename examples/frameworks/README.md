@@ -62,7 +62,8 @@ All examples demonstrate:
 
 ✅ **RSS 2.0 Feeds** - `/feed.xml`  
 ✅ **Atom 1.0 Feeds** - `/atom.xml`  
-✅ **Multi-format Support** - `/feed?format=rss|atom`  
+✅ **JSON Feed 1.1** - `/feed.json`  
+✅ **Multi-format Support** - `/feed?format=rss|atom|json`  
 ✅ **Rich Content** - Categories, metadata, proper headers  
 ✅ **Framework Middleware** - Logging, recovery, etc.  
 ✅ **Sample Data** - Realistic blog posts with timestamps  
@@ -120,6 +121,8 @@ curl -H "Accept: application/atom+xml" http://localhost:8081/atom.xml
 
 # Test multi-format
 curl http://localhost:8082/feed?format=atom
+curl -H "Accept: application/feed+json" http://localhost:8080/feed.json
+curl http://localhost:8082/feed?format=json
 
 # Test Chi auto-detection (unique feature!)
 curl -H "Accept: application/rss+xml" http://localhost:8083/auto

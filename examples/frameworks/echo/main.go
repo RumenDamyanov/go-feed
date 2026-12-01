@@ -28,9 +28,14 @@ func main() {
 		return createSampleFeed("Echo Blog Atom", "Atom feed powered by Echo framework")
 	}))
 
-	// Multi-format feed endpoint (?format=rss or ?format=atom)
+	// JSON Feed endpoint
+	e.GET("/feed.json", echoadapter.JSONFeed(func() *feed.Feed {
+		return createSampleFeed("Echo Blog JSON", "JSON Feed powered by Echo framework")
+	}))
+
+	// Multi-format feed endpoint (?format=rss, atom, or json)
 	e.GET("/feed", echoadapter.FeedWithFormat(func() *feed.Feed {
-		return createSampleFeed("Echo Blog Multi-Format", "Available in RSS and Atom formats")
+		return createSampleFeed("Echo Blog Multi-Format", "Available in RSS, Atom, and JSON Feed")
 	}))
 
 	// HTML page to showcase the feeds
@@ -62,15 +67,21 @@ func main() {
     <a href="/feed?format=rss" class="feed-link">
         🔄 Multi-format RSS - /feed?format=rss
     </a>
+    <a href="/feed.json" class="feed-link">
+        📰 JSON Feed - /feed.json
+    </a>
     <a href="/feed?format=atom" class="feed-link">
         🔄 Multi-format Atom - /feed?format=atom
+    </a>
+    <a href="/feed?format=json" class="feed-link">
+        🔄 Multi-format JSON - /feed?format=json
     </a>
 
     <div class="description">
         <h3>Features Demonstrated:</h3>
         <ul>
             <li>✅ Echo framework adapter integration</li>
-            <li>✅ RSS 2.0 and Atom 1.0 generation</li>
+            <li>✅ RSS 2.0, Atom 1.0, and JSON Feed 1.1 generation</li>
             <li>✅ Multiple feed endpoints</li>
             <li>✅ Multi-format support with query parameters</li>
             <li>✅ Rich content with categories and metadata</li>
@@ -87,6 +98,7 @@ func main() {
 	log.Println("📖 Visit: http://localhost:8081")
 	log.Println("📡 RSS: http://localhost:8081/feed.xml")
 	log.Println("⚛️  Atom: http://localhost:8081/atom.xml")
+	log.Println("📰 JSON: http://localhost:8081/feed.json")
 	log.Println("🔄 Multi: http://localhost:8081/feed?format=rss")
 
 	e.Logger.Fatal(e.Start(":8081"))
