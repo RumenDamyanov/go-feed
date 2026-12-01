@@ -211,6 +211,144 @@ func TestJSONFeedPlainTextAndDuration(t *testing.T) {
 	}
 }
 
+func TestJSONFeedFallbacks(t *testing.T) {
+	modified := time.Date(2026, 4, 2, 8, 0, 0, 0, time.UTC)
+	f := New()
+	f.SetTitle("Notes").
+		SetDescription("Short notes").
+		SetLink("https://example.org/").
+		SetImage(Image{Title: "unused"})
+
+	if got := f.SetFeedURL("https://example.org/feed.json").GetFeedURL(); got != "https://example.org/feed.json" {
+		t.Fatalf("GetFeedURL() = %q", got)
+	}
+
+	f.AddItem(Item{
+		Description:   "plain description",
+		ContentText:   "preferred text",
+		Link:          "https://example.org/note",
+		ITunesSummary: "from itunes",
+		Source:        &Source{URL: "https://example.org/source"},
+		DCTerms: &DCTerms{
+			Date:     modified,
+			Language: "fr",
+		},
+		Enclosure: &Enclosure{URL: "https://example.org/a.mp3", Type: "audio/mpeg", DurationSeconds: 4},
+		Enclosures: []Enclosure{
+			{URL: "https://example.org/a.mp3", Type: "audio/mpeg"},
+			{URL: "", Type: "audio/mpeg"},
+			{URL: "https://example.org/b.mp3", Type: ""},
+			{URL: "https://example.org/b.mp3", Type: "audio/ogg", Length: "nope"},
+		},
+		ITunesDuration: "9:30",
+		CustomElements: map[string]interface{}{"_note": "yes"},
+	})
+
+	body, err := f.JSONFeed()
+	if err != nil {
+		t.Fatalf("JSONFeed() error = %v", err)
+	}
+	var doc map[string]any
+	if err := json.Unmarshal(body, &doc); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := doc["icon"]; ok {
+		t.Errorf("empty image URL should omit icon, got %#v", doc["icon"])
+	}
+	entry := doc["items"].([]any)[0].(map[string]any)
+	if _, ok := entry["content_html"]; ok {
+		t.Error("ContentText should replace a plain description")
+	}
+	if entry["content_text"] != "preferred text" {
+		t.Errorf("content_text = %v", entry["content_text"])
+	}
+	if entry["summary"] != "from itunes" {
+		t.Errorf("summary = %v", entry["summary"])
+	}
+	if entry["external_url"] != "https://example.org/source" {
+		t.Errorf("external_url = %v", entry["external_url"])
+	}
+	if entry["date_modified"] != "2026-04-02T08:00:00Z" {
+		t.Errorf("date_modified = %v", entry["date_modified"])
+	}
+	if entry["language"] != "fr" {
+		t.Errorf("language = %v", entry["language"])
+	}
+	attachments := entry["attachments"].([]any)
+	if len(attachments) != 2 {
+		t.Fatalf("attachments = %#v", attachments)
+	}
+	if attachments[0].(map[string]any)["duration_in_seconds"] != float64(4) {
+		t.Errorf("first duration = %#v", attachments[0])
+	}
+	if _, ok := attachments[1].(map[string]any)["duration_in_seconds"]; ok {
+		t.Error("only the first attachment should inherit the itunes duration")
+	}
+	if entry["_note"] != "yes" {
+		t.Errorf("_note = %v", entry["_note"])
+	}
+}
+
+func TestJSONFeedHelpers(t *testing.T) {
+	if sourceURL(nil) != "" {
+		t.Fatal("nil source should have no URL")
+	}
+	if sourceURL(&Source{URL: "https://example.org"}) != "https://example.org" {
+		t.Fatal("source URL was not returned")
+	}
+	if jsonAuthorFromString("") != nil {
+		t.Fatal("empty author should be omitted")
+	}
+	author := jsonAuthorFromString("Ada Lovelace")
+	if author == nil || author.Name != "Ada Lovelace" || author.URL != "" {
+		t.Fatalf("name author = %#v", author)
+	}
+	if itemsHaveExtensions(nil) {
+		t.Fatal("nil items have no extensions")
+	}
+	if !itemsHaveExtensions([]Item{{CustomElements: map[string]interface{}{"_x": 1}}}) {
+		t.Fatal("item extension was not detected")
+	}
+
+	cases := []struct {
+		in   string
+		want int
+	}{
+		{"", 0},
+		{"90", 90},
+		{"0", 0},
+		{"abc", 0},
+		{"1:2:3:4", 0},
+		{"a:10", 0},
+		{"-1:10", 0},
+		{"05:30", 330},
+	}
+	for _, tc := range cases {
+		if got := parseDurationSeconds(tc.in); got != tc.want {
+			t.Errorf("parseDurationSeconds(%q) = %d, want %d", tc.in, got, tc.want)
+		}
+	}
+	if parseByteSize("0") != 0 || parseByteSize("-5") != 0 || parseByteSize(" 12 ") != 12 {
+		t.Fatal("parseByteSize rejected a valid size or accepted an invalid one")
+	}
+	if _, err := marshalJSON(make(chan int)); err == nil {
+		t.Fatal("marshalJSON should fail for a channel")
+	}
+}
+
+func TestJSONFeedExtensionMarshalError(t *testing.T) {
+	f := New()
+	f.SetTitle("Notes").
+		SetDescription("Short notes").
+		SetLink("https://example.org/").
+		AddCustomElement("_bad", make(chan int))
+	f.AddItem(Item{GUID: "1", Description: "hello"})
+
+	if _, err := f.JSONFeed(); err == nil {
+		t.Fatal("expected JSONFeed to fail when an extension cannot be encoded")
+	}
+}
+
 func TestJSONFeedValidation(t *testing.T) {
 	f := New()
 	if _, err := f.JSONFeed(); !errors.Is(err, ErrMissingTitle) {
@@ -246,5 +384,10 @@ func TestJSONFeedValidation(t *testing.T) {
 	f.AddItem(Item{GUID: "1", Description: "One"})
 	if _, err := f.JSONFeed(); !errors.Is(err, ErrInvalidHub) {
 		t.Fatalf("hub error = %v", err)
+	}
+
+	f.SetHubs([]Hub{{URL: "https://example.org/hub"}})
+	if _, err := f.JSONFeed(); !errors.Is(err, ErrInvalidHub) {
+		t.Fatalf("hub missing type error = %v", err)
 	}
 }

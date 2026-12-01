@@ -309,9 +309,6 @@ func jsonAuthorFromString(value string) *jsonAuthor {
 	if parsed.Email != "" {
 		author.URL = "mailto:" + parsed.Email
 	}
-	if author.Name == "" && author.URL == "" {
-		return nil
-	}
 	return &author
 }
 
