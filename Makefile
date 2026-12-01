@@ -1,4 +1,4 @@
-.PHONY: help build test test-cover test-race clean fmt vet lint mod-tidy
+.PHONY: help build test test-cover test-race clean fmt vet lint mod-tidy check quality ci
 
 # Default target
 help: ## Show this help message
@@ -38,5 +38,7 @@ mod-tidy: ## Tidy go modules
 	go mod tidy
 
 check: test vet ## Run all checks (tests + vet)
+
+quality: vet test ## Vet and test without rewriting files
 
 ci: test-cover vet ## Run CI checks (coverage + vet)

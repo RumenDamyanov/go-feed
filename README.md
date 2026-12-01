@@ -1,21 +1,21 @@
 # go-feed
 
-[![CI](https://github.com/rumendamyanov/go-feed/actions/workflows/ci.yml/badge.svg)](https://github.com/rumendamyanov/go-feed/actions/workflows/ci.yml)
-![CodeQL](https://github.com/rumendamyanov/go-feed/actions/workflows/github-code-scanning/codeql/badge.svg)
-![Dependabot](https://github.com/rumendamyanov/go-feed/actions/workflows/dependabot/dependabot-updates/badge.svg)
-[![codecov](https://codecov.io/gh/rumendamyanov/go-feed/branch/master/graph/badge.svg)](https://codecov.io/gh/rumendamyanov/go-feed)
+[![CI](https://github.com/RumenDamyanov/go-feed/actions/workflows/ci.yml/badge.svg)](https://github.com/RumenDamyanov/go-feed/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/RumenDamyanov/go-feed/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/RumenDamyanov/go-feed/actions/workflows/github-code-scanning/codeql)
+[![Dependabot](https://github.com/RumenDamyanov/go-feed/actions/workflows/dependabot/dependabot-updates/badge.svg)](https://github.com/RumenDamyanov/go-feed/actions/workflows/dependabot/dependabot-updates)
+[![codecov](https://codecov.io/gh/RumenDamyanov/go-feed/branch/master/graph/badge.svg)](https://codecov.io/gh/RumenDamyanov/go-feed)
 [![Go Report Card](https://goreportcard.com/badge/go.rumenx.com/feed?)](https://goreportcard.com/report/go.rumenx.com/feed)
 [![Go Reference](https://pkg.go.dev/badge/go.rumenx.com/feed.svg)](https://pkg.go.dev/go.rumenx.com/feed)
-[![License](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/rumendamyanov/go-feed/blob/master/LICENSE.md)
+[![License](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/RumenDamyanov/go-feed/blob/master/LICENSE.md)
 
-A framework-agnostic Go module for generating RSS and Atom feeds. Inspired by [php-feed](https://github.com/RumenDamyanov/php-feed), this package works seamlessly with any Go web framework including Gin, Echo, Fiber, Chi, and standard net/http.
+A framework-agnostic Go module for generating RSS and Atom feeds. It works with Gin, Echo, Fiber, Chi, and standard net/http. The PHP package is [php-feed](https://github.com/RumenDamyanov/php-feed) and the TypeScript package is [@rumenx/feed](https://github.com/RumenDamyanov/npm-feed). Each repository documents its own methods.
 
 ## Features
 
 - **Framework-agnostic**: Use with Gin, Echo, Fiber, Chi, or standard net/http (adapters available separately)
 - **Multiple formats**: RSS 2.0 and Atom 1.0 support
 - **Rich content**: Support for images, enclosures, categories, and custom elements
-- **Modern Go**: Type-safe, extensible, and robust (Go 1.22+)
+- **Modern Go**: Type-safe, extensible, and robust (Go 1.26.10+ or 1.27.3+)
 - **High test coverage**: Comprehensive test suite with CI/CD integration
 - **Easy integration**: Simple API, drop-in for handlers/middleware
 - **Extensible**: Adapters for popular Go web frameworks
@@ -26,12 +26,12 @@ A framework-agnostic Go module for generating RSS and Atom feeds. Inspired by [p
 - 📖 [Installation](#installation)
 - 🚀 [Usage Examples](#usage)
 - 🔧 [Framework Adapters](#framework-adapters)
-- � [Working Examples](#working-examples)
-- 📚 [Documentation Wiki](https://github.com/rumendamyanov/go-feed/wiki)
+- 💡 [Working Examples](#working-examples)
+- 📚 [Documentation Wiki](https://github.com/RumenDamyanov/go-feed/wiki)
 - 🧪 [Testing & Development](#testing--development)
-- 🤝 [Contributing](https://github.com/rumendamyanov/go-feed/blob/master/CONTRIBUTING.md)
-- 🔒 [Security Policy](https://github.com/rumendamyanov/go-feed/blob/master/SECURITY.md)
-- 💝 [Support & Funding](https://github.com/rumendamyanov/go-feed/blob/master/FUNDING.md)
+- 🤝 [Contributing](https://github.com/RumenDamyanov/go-feed/blob/master/CONTRIBUTING.md)
+- 🔒 [Security Policy](https://github.com/RumenDamyanov/go-feed/blob/master/SECURITY.md)
+- 💝 [Support & Funding](https://github.com/RumenDamyanov/go-feed/blob/master/FUNDING.md)
 - 📄 [License](#license)
 
 ## Installation
@@ -339,20 +339,22 @@ Each example includes:
 
 For comprehensive documentation and examples:
 
-- 📚 [Quick Start Guide](https://github.com/rumendamyanov/go-feed/wiki/Quick-Start) - Get up and running quickly
-- 🔧 [Basic Usage](https://github.com/rumendamyanov/go-feed/wiki/Basic-Usage) - Core functionality and examples
-- 🚀 [Advanced Usage](https://github.com/rumendamyanov/go-feed/wiki/Advanced-Usage) - Advanced features and customization
-- 🔌 [Framework Integration](https://github.com/rumendamyanov/go-feed/wiki/Framework-Integration) - Integration with popular frameworks
-- 🎯 [Best Practices](https://github.com/rumendamyanov/go-feed/wiki/Best-Practices) - Performance tips and recommendations
-- 🤝 [Contributing Guidelines](https://github.com/rumendamyanov/go-feed/blob/master/CONTRIBUTING.md) - How to contribute to this project
-- 🔒 [Security Policy](https://github.com/rumendamyanov/go-feed/blob/master/SECURITY.md) - Security guidelines and vulnerability reporting
-- 💝 [Funding & Support](https://github.com/rumendamyanov/go-feed/blob/master/FUNDING.md) - Support and sponsorship information
+- 📚 [Wiki](https://github.com/RumenDamyanov/go-feed/wiki) — RSS, Atom, and framework adapters
+- ⚡ [Quick Start](https://github.com/RumenDamyanov/go-feed/wiki/Quick-Start)
+- 📄 [Formats](https://github.com/RumenDamyanov/go-feed/wiki/Formats)
+- 🧩 [Frameworks](https://github.com/RumenDamyanov/go-feed/wiki/Frameworks)
+- 🤝 [Contributing Guidelines](https://github.com/RumenDamyanov/go-feed/blob/master/CONTRIBUTING.md) - How to contribute to this project
+- 🔒 [Security Policy](https://github.com/RumenDamyanov/go-feed/blob/master/SECURITY.md) - Security guidelines and vulnerability reporting
+- 💝 [Funding & Support](https://github.com/RumenDamyanov/go-feed/blob/master/FUNDING.md) - Support and sponsorship information
 
 ## Testing & Development
 
 ### Running Tests
 
 ```bash
+# Vet and test
+make quality
+
 # Run all tests
 go test ./...
 
@@ -379,7 +381,7 @@ golangci-lint run
 
 ## Contributing
 
-We welcome contributions! Please see our [Contributing Guidelines](https://github.com/rumendamyanov/go-feed/blob/master/CONTRIBUTING.md) for details on:
+We welcome contributions! Please see our [Contributing Guidelines](https://github.com/RumenDamyanov/go-feed/blob/master/CONTRIBUTING.md) for details on:
 
 - Development setup
 - Coding standards
@@ -388,18 +390,18 @@ We welcome contributions! Please see our [Contributing Guidelines](https://githu
 
 ## Security
 
-If you discover a security vulnerability, please review our [Security Policy](https://github.com/rumendamyanov/go-feed/blob/master/SECURITY.md) for responsible disclosure guidelines.
+If you discover a security vulnerability, please review our [Security Policy](https://github.com/RumenDamyanov/go-feed/blob/master/SECURITY.md) for responsible disclosure guidelines.
 
 ## Support
 
 If you find this package helpful, consider:
 
-- ⭐ [Starring the repository](https://github.com/rumendamyanov/go-feed)
-- 💝 [Supporting development](https://github.com/rumendamyanov/go-feed/blob/master/FUNDING.md)
-- 🐛 [Reporting issues](https://github.com/rumendamyanov/go-feed/issues)
-- 🤝 [Contributing improvements](https://github.com/rumendamyanov/go-feed/blob/master/CONTRIBUTING.md)
+- ⭐ [Starring the repository](https://github.com/RumenDamyanov/go-feed)
+- 💝 [Supporting development](https://github.com/RumenDamyanov/go-feed/blob/master/FUNDING.md)
+- 🐛 [Reporting issues](https://github.com/RumenDamyanov/go-feed/issues)
+- 🤝 [Contributing improvements](https://github.com/RumenDamyanov/go-feed/blob/master/CONTRIBUTING.md)
 
 ## License
 
-[MIT License](https://github.com/rumendamyanov/go-feed/blob/master/LICENSE.md)
+[MIT License](https://github.com/RumenDamyanov/go-feed/blob/master/LICENSE.md)
 
