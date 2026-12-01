@@ -4,7 +4,7 @@ import (
 	"time"
 )
 
-// Feed represents a syndication feed that can be rendered as RSS or Atom
+// Feed represents a syndication feed that can be rendered as RSS, Atom, or JSON Feed.
 type Feed struct {
 	title          string
 	description    string
@@ -19,22 +19,36 @@ type Feed struct {
 	items          []Item
 	customElements map[string]interface{}
 	namespaces     map[string]string
+
+	// JSON Feed 1.1 fields that have no RSS or Atom equivalent.
+	feedURL     string
+	favicon     string
+	userComment string
+	nextURL     string
+	expired     *bool
+	hubs        []Hub
 }
 
 // Item represents a single item in a feed
 type Item struct {
-	Title       string      `xml:"title"`
-	Description string      `xml:"description"`
-	Link        string      `xml:"link"`
-	Author      string      `xml:"author,omitempty"`
-	PubDate     time.Time   `xml:"pubDate"`
-	GUID        string      `xml:"guid,omitempty"`
-	Categories  []string    `xml:"category,omitempty"`
-	Comments    string      `xml:"comments,omitempty"`
-	Enclosure   *Enclosure  `xml:"enclosure,omitempty"`
-	Enclosures  []Enclosure `xml:"-"`
-	Images      []Image     `xml:"-"`
-	Source      *Source     `xml:"source,omitempty"`
+	Title        string      `xml:"title"`
+	Description  string      `xml:"description"`
+	Link         string      `xml:"link"`
+	Author       string      `xml:"author,omitempty"`
+	PubDate      time.Time   `xml:"pubDate"`
+	GUID         string      `xml:"guid,omitempty"`
+	Categories   []string    `xml:"category,omitempty"`
+	Comments     string      `xml:"comments,omitempty"`
+	ContentText  string      `xml:"-"`
+	Summary      string      `xml:"-"`
+	ExternalURL  string      `xml:"-"`
+	BannerImage  string      `xml:"-"`
+	Language     string      `xml:"-"`
+	DateModified time.Time   `xml:"-"`
+	Enclosure    *Enclosure  `xml:"enclosure,omitempty"`
+	Enclosures   []Enclosure `xml:"-"`
+	Images       []Image     `xml:"-"`
+	Source       *Source     `xml:"source,omitempty"`
 
 	// Custom elements for extensions
 	CustomElements map[string]interface{} `xml:"-"`
@@ -52,11 +66,19 @@ type Item struct {
 	DCTerms *DCTerms `xml:"-"`
 }
 
-// Enclosure represents a media file attached to an item
+// Enclosure represents a media file attached to an item.
 type Enclosure struct {
-	URL    string `xml:"url,attr"`
-	Length string `xml:"length,attr"`
-	Type   string `xml:"type,attr"`
+	URL             string `xml:"url,attr"`
+	Length          string `xml:"length,attr"`
+	Type            string `xml:"type,attr"`
+	Title           string `xml:"-"`
+	DurationSeconds int    `xml:"-"`
+}
+
+// Hub is a JSON Feed 1.1 real-time notification endpoint.
+type Hub struct {
+	Type string
+	URL  string
 }
 
 // Image represents an image associated with the feed or an item
@@ -251,6 +273,47 @@ func (f *Feed) AddNamespace(prefix, uri string) *Feed {
 // AddCustomElement adds a custom element to the feed
 func (f *Feed) AddCustomElement(name string, value interface{}) *Feed {
 	f.customElements[name] = value
+	return f
+}
+
+// SetFeedURL sets the JSON Feed feed_url. It is the URL of the feed itself.
+func (f *Feed) SetFeedURL(feedURL string) *Feed {
+	f.feedURL = feedURL
+	return f
+}
+
+// GetFeedURL returns the JSON Feed feed_url.
+func (f *Feed) GetFeedURL() string {
+	return f.feedURL
+}
+
+// SetFavicon sets the JSON Feed favicon URL.
+func (f *Feed) SetFavicon(favicon string) *Feed {
+	f.favicon = favicon
+	return f
+}
+
+// SetUserComment sets the JSON Feed user_comment. Readers ignore this text.
+func (f *Feed) SetUserComment(comment string) *Feed {
+	f.userComment = comment
+	return f
+}
+
+// SetNextURL sets the JSON Feed next_url used for pagination.
+func (f *Feed) SetNextURL(nextURL string) *Feed {
+	f.nextURL = nextURL
+	return f
+}
+
+// SetExpired sets the JSON Feed expired flag.
+func (f *Feed) SetExpired(expired bool) *Feed {
+	f.expired = &expired
+	return f
+}
+
+// SetHubs sets JSON Feed hubs. Each hub needs a type and a URL.
+func (f *Feed) SetHubs(hubs []Hub) *Feed {
+	f.hubs = append([]Hub(nil), hubs...)
 	return f
 }
 

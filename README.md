@@ -13,7 +13,7 @@ A framework-agnostic Go module for generating RSS and Atom feeds. It works with 
 ## Features
 
 - **Framework-agnostic**: Use with Gin, Echo, Fiber, Chi, or standard net/http (adapters available separately)
-- **Multiple formats**: RSS 2.0 and Atom 1.0 support
+- **Multiple formats**: RSS 2.0, Atom 1.0, and JSON Feed 1.1
 - **Rich content**: Support for images, enclosures, categories, and custom elements
 - **Modern Go**: Type-safe, extensible, and robust (Go 1.26.10+ or 1.27.3+)
 - **High test coverage**: Comprehensive test suite with CI/CD integration
@@ -150,9 +150,12 @@ f.AddItem(feed.Item{
 })
 
 // Multiple output formats
-rssData, _ := f.RSS()    // RSS 2.0
-atomData, _ := f.Atom()  // Atom 1.0
+rssData, _ := f.RSS()         // RSS 2.0
+atomData, _ := f.Atom()       // Atom 1.0
+jsonData, _ := f.JSONFeed()   // JSON Feed 1.1
 ```
+
+`JSONFeed()` follows [JSON Feed 1.1](https://www.jsonfeed.org/version/1.1/). Serve it as `application/feed+json`. `SetFeedURL` sets `feed_url`. The feed link becomes `home_page_url`. An item uses `GUID` as `id`, or `Link` when `GUID` is empty. HTML in `Description` is written to `content_html`. Plain text is written to `content_text`. Set `ContentText` when an item needs both.
 
 ## Framework Adapters
 

@@ -92,10 +92,39 @@ func atomHandler(w http.ResponseWriter, r *http.Request) {
 	w.Write(atom)
 }
 
+func jsonHandler(w http.ResponseWriter, r *http.Request) {
+	f := feed.New()
+	f.SetTitle("Example Blog Feed")
+	f.SetDescription("Latest posts from our example blog")
+	f.SetLink("https://example.com")
+	f.SetFeedURL("https://example.com/feed.json")
+	f.SetLanguage("en-US")
+
+	f.AddItem(feed.Item{
+		Title:       "Welcome to Our Blog",
+		Description: "<p>This is our first blog post.</p>",
+		ContentText: "This is our first blog post.",
+		Link:        "https://example.com/posts/welcome",
+		Author:      "author@example.com (Blog Author)",
+		PubDate:     time.Now(),
+		GUID:        "https://example.com/posts/welcome",
+	})
+
+	body, err := f.JSONFeed()
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", feed.JSONFeedMIMEType)
+	w.Write(body)
+}
+
 func main() {
 	http.HandleFunc("/feed.xml", feedHandler)
 	http.HandleFunc("/feed.rss", feedHandler)
 	http.HandleFunc("/feed.atom", atomHandler)
+	http.HandleFunc("/feed.json", jsonHandler)
 
 	println("Starting server on :8081")
 	println("RSS Feed: http://localhost:8081/feed.xml")
