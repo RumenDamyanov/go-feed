@@ -8,7 +8,9 @@
 [![Go Reference](https://pkg.go.dev/badge/go.rumenx.com/feed.svg)](https://pkg.go.dev/go.rumenx.com/feed)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/RumenDamyanov/go-feed/blob/master/LICENSE.md)
 
-A framework-agnostic Go module for generating RSS and Atom feeds. It works with Gin, Echo, Fiber, Chi, and standard net/http. The PHP package is [php-feed](https://github.com/RumenDamyanov/php-feed) and the TypeScript package is [@rumenx/feed](https://github.com/RumenDamyanov/npm-feed). Each repository documents its own methods.
+A framework-agnostic Go module for generating RSS and Atom feeds. It works with Gin, Echo, Fiber, Chi, and standard net/http. The PHP package is [php-feed](https://github.com/RumenDamyanov/php-feed), the TypeScript package is [@rumenx/feed](https://github.com/RumenDamyanov/npm-feed), and the Rust crate is [rust-feed](https://github.com/RumenDamyanov/rust-feed). Each repository documents its own methods.
+
+Other Go modules: [go-chatbot](https://github.com/RumenDamyanov/go-chatbot), [go-geolocation](https://github.com/RumenDamyanov/go-geolocation), [go-sitemap](https://github.com/RumenDamyanov/go-sitemap), and [go-vcard](https://github.com/RumenDamyanov/go-vcard).
 
 ## Features
 
