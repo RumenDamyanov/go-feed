@@ -3,7 +3,7 @@ module echo-example
 go 1.26.10
 
 require (
-	github.com/labstack/echo/v4 v4.16.2
+	github.com/labstack/echo/v4 v4.16.3
 	go.rumenx.com/feed v1.0.0
 	go.rumenx.com/feed/adapters/echo v0.0.0-20250801144943-e24fced1544a
 )
